@@ -226,22 +226,25 @@ class Element {
     }
 
     /**
-     * Get dual-waveplate QWP axis knob position (above the plate) in world coordinates
+     * Get a dual-waveplate axis knob position (above its own plate) in local coordinates
+     * @param {string} which - 'qwp' or 'hwp'
      * @returns {Object} Knob position
      */
+    getDwpKnobLocal(which) {
+        const side = (which === 'hwp') === !!this.hwpFirst ? -1 : 1;
+        return {
+            x: side * (WAVEPLATE_KNOB_RADIUS_MM + 1.5),
+            y: -this.height / 2 - WAVEPLATE_KNOB_OFFSET_MM
+        };
+    }
+
     getQwpKnobWorldPosition() {
-        const local = { x: 0, y: -this.height / 2 - WAVEPLATE_KNOB_OFFSET_MM };
-        const rotated = rotatePoint(local, this.rotation);
+        const rotated = rotatePoint(this.getDwpKnobLocal('qwp'), this.rotation);
         return { x: this.x + rotated.x, y: this.y + rotated.y };
     }
 
-    /**
-     * Get dual-waveplate HWP axis knob position (below the plate) in world coordinates
-     * @returns {Object} Knob position
-     */
     getHwpKnobWorldPosition() {
-        const local = { x: 0, y: this.height / 2 + WAVEPLATE_KNOB_OFFSET_MM };
-        const rotated = rotatePoint(local, this.rotation);
+        const rotated = rotatePoint(this.getDwpKnobLocal('hwp'), this.rotation);
         return { x: this.x + rotated.x, y: this.y + rotated.y };
     }
 

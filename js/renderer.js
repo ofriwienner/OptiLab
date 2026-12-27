@@ -989,66 +989,44 @@ function drawDualWaveplate(el, isSelected) {
         ctx.restore();
     });
 
-    // QWP axis knob (above the plate)
-    ctx.save();
-    ctx.translate(0, -h / 2 - WAVEPLATE_KNOB_OFFSET_MM);
-    ctx.rotate(-el.rotation);
+    // Axis knobs side by side above the plates, each over its own plate
     const knobRadius = WAVEPLATE_KNOB_RADIUS_MM;
-    ctx.beginPath();
-    ctx.arc(0, 0, knobRadius, 0, Math.PI * 2);
-    ctx.fillStyle = isAdjustingAxis && axisAdjustTarget === el && axisAdjustWhich === 'qwp' ? '#c2410c' : '#111827';
-    ctx.strokeStyle = isSelected ? '#fed7aa' : qwpBorder;
-    ctx.lineWidth = 0.6;
-    ctx.fill();
-    ctx.stroke();
+    [
+        { which: 'qwp', name: 'QWP', color: qwpBorder, active: '#c2410c', selected: '#fed7aa', pos: el.getDwpKnobLocal('qwp') },
+        { which: 'hwp', name: 'HWP', color: hwpBorder, active: '#166534', selected: '#bbf7d0', pos: el.getDwpKnobLocal('hwp') }
+    ].forEach(knob => {
+        ctx.save();
+        ctx.translate(knob.pos.x, knob.pos.y);
+        ctx.rotate(-el.rotation);
+        ctx.beginPath();
+        ctx.arc(0, 0, knobRadius, 0, Math.PI * 2);
+        ctx.fillStyle = isAdjustingAxis && axisAdjustTarget === el && axisAdjustWhich === knob.which ? knob.active : '#111827';
+        ctx.strokeStyle = isSelected ? knob.selected : knob.color;
+        ctx.lineWidth = 0.6;
+        ctx.fill();
+        ctx.stroke();
 
-    const qwpAxisAngle = getDwpAxisAngle(el, 'qwp');
-    ctx.save();
-    ctx.rotate(qwpAxisAngle);
-    ctx.strokeStyle = qwpBorder;
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(-knobRadius * 0.8, 0);
-    ctx.lineTo(knobRadius * 0.8, 0);
-    ctx.stroke();
-    ctx.restore();
+        const axisAngle = getDwpAxisAngle(el, knob.which);
+        ctx.save();
+        ctx.rotate(axisAngle);
+        ctx.strokeStyle = knob.color;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(-knobRadius * 0.8, 0);
+        ctx.lineTo(knobRadius * 0.8, 0);
+        ctx.stroke();
+        ctx.restore();
 
-    ctx.fillStyle = '#fed7aa';
-    ctx.font = '8px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(`QWP ${formatAxisAngleDeg(qwpAxisAngle)}°`, 0, -knobRadius - 2);
-    ctx.restore();
-
-    // HWP axis knob (below the plate)
-    ctx.save();
-    ctx.translate(0, h / 2 + WAVEPLATE_KNOB_OFFSET_MM);
-    ctx.rotate(-el.rotation);
-    ctx.beginPath();
-    ctx.arc(0, 0, knobRadius, 0, Math.PI * 2);
-    ctx.fillStyle = isAdjustingAxis && axisAdjustTarget === el && axisAdjustWhich === 'hwp' ? '#166534' : '#111827';
-    ctx.strokeStyle = isSelected ? '#bbf7d0' : hwpBorder;
-    ctx.lineWidth = 0.6;
-    ctx.fill();
-    ctx.stroke();
-
-    const hwpAxisAngle = getDwpAxisAngle(el, 'hwp');
-    ctx.save();
-    ctx.rotate(hwpAxisAngle);
-    ctx.strokeStyle = hwpBorder;
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(-knobRadius * 0.8, 0);
-    ctx.lineTo(knobRadius * 0.8, 0);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.fillStyle = '#bbf7d0';
-    ctx.font = '8px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(`HWP ${formatAxisAngleDeg(hwpAxisAngle)}°`, 0, knobRadius + 2);
-    ctx.restore();
+        // Labels grow away from the other knob so they never overlap
+        const outward = knob.pos.x * Math.cos(el.rotation);
+        ctx.fillStyle = knob.selected;
+        ctx.font = '8px sans-serif';
+        ctx.textAlign = outward < -0.1 ? 'right' : outward > 0.1 ? 'left' : 'center';
+        ctx.textBaseline = 'bottom';
+        const textX = outward < -0.1 ? knobRadius : outward > 0.1 ? -knobRadius : 0;
+        ctx.fillText(`${knob.name} ${formatAxisAngleDeg(axisAngle)}°`, textX, -knobRadius - 2);
+        ctx.restore();
+    });
 }
 
 /**

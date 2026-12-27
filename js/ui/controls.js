@@ -305,7 +305,7 @@ function updateUI() {
 
             const dwpHint = document.createElement('p');
             dwpHint.className = "text-[9px] text-gray-500";
-            dwpHint.innerText = "Top knob sets QWP axis, bottom knob sets HWP axis. The first plate is the one light moving along the body direction meets first; light from the other side meets them in reverse.";
+            dwpHint.innerText = "Each knob sits above the plate it sets. The first plate is the one light moving along the body direction meets first; light from the other side meets them in reverse.";
             btnContainer.appendChild(dwpHint);
 
             const orderBtn = document.createElement('button');
