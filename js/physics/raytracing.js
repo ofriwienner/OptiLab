@@ -190,10 +190,10 @@ function traceRay(ray, depth, results) {
             }, depth + 1, results);
 
         } else if (hitObject.type === 'dwp') {
-            // Dual waveplate: QWP and HWP stacked on one plate. Regular
+            // Dual waveplate: QWP and HWP one after the other. The regular
             // propagation direction (matching the segment normal) applies
-            // QWP then HWP; the reverse direction applies HWP then QWP,
-            // each with its angle conjugated, mirroring single-waveplate physics.
+            // QWP then HWP (HWP then QWP if hwpFirst); the reverse direction
+            // applies them in the opposite order with each angle conjugated.
             let qwpTheta = getSignedDwpAngle(hitObject, 'qwp');
             let hwpTheta = getSignedDwpAngle(hitObject, 'hwp');
             let forward = true;
@@ -210,12 +210,10 @@ function traceRay(ray, depth, results) {
             const hwpMatrix = MuellerMath.rotateComponent(MuellerMath.MATRICES.HWP_H, hwpTheta);
 
             let newStokes = ray.stokes;
-            if (forward) {
-                newStokes = MuellerMath.interact(newStokes, qwpMatrix);
-                newStokes = MuellerMath.interact(newStokes, hwpMatrix);
-            } else {
-                newStokes = MuellerMath.interact(newStokes, hwpMatrix);
-                newStokes = MuellerMath.interact(newStokes, qwpMatrix);
+            const qwpFirst = forward !== !!hitObject.hwpFirst;
+            const order = qwpFirst ? [qwpMatrix, hwpMatrix] : [hwpMatrix, qwpMatrix];
+            for (const matrix of order) {
+                newStokes = MuellerMath.interact(newStokes, matrix);
             }
 
             traceRay({

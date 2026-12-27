@@ -102,6 +102,7 @@ function copySelected() {
         if (isDualWaveplateElement(el)) {
             if (typeof el.qwpAxisAngle === 'number') data.qwpAxisAngle = el.qwpAxisAngle;
             if (typeof el.hwpAxisAngle === 'number') data.hwpAxisAngle = el.hwpAxisAngle;
+            data.hwpFirst = !!el.hwpFirst;
         }
         if (el.type === 'aom' && typeof el.aomEnabled === 'boolean') {
             data.aomEnabled = el.aomEnabled;
@@ -223,6 +224,7 @@ function pasteElements() {
         if (isDualWaveplateElement(el)) {
             if (typeof data.qwpAxisAngle === 'number') el.qwpAxisAngle = data.qwpAxisAngle;
             if (typeof data.hwpAxisAngle === 'number') el.hwpAxisAngle = data.hwpAxisAngle;
+            el.hwpFirst = !!data.hwpFirst;
         }
         if (el.type === 'aom' && typeof data.aomEnabled === 'boolean') {
             el.aomEnabled = data.aomEnabled;

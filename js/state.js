@@ -106,6 +106,7 @@ function rehydrateElement(data) {
         el.hwpAxisAngle = clampWaveplateAngle(
             typeof data.hwpAxisAngle === 'number' ? data.hwpAxisAngle : (el.rotation || toRad(45))
         );
+        el.hwpFirst = !!data.hwpFirst;
     }
 
     if (data.optics) {

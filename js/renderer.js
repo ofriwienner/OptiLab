@@ -953,73 +953,41 @@ function drawWaveplate(el, isSelected) {
 }
 
 /**
- * Draw dual waveplate (combined QWP + HWP on one plate)
- * Top half is the QWP stage, bottom half is the HWP stage. The default
- * propagation direction runs QWP -> HWP (matching the "IN" side indicator,
- * same convention as the single waveplates); light can also enter from
- * the other side, which reverses both the order and each axis sign.
+ * Draw dual waveplate (QWP and HWP one after the other along the beam)
+ * The default propagation direction (local +x) meets the QWP first unless
+ * el.hwpFirst is set; light entering from the other side reverses both the
+ * order and each axis sign.
  */
 function drawDualWaveplate(el, isSelected) {
     const w = el.width;
     const h = el.height;
-    const qwpColor = 'rgba(251, 146, 60, 0.4)';
     const qwpBorder = '#fb923c';
-    const hwpColor = 'rgba(74, 222, 128, 0.4)';
     const hwpBorder = '#4ade80';
+    const qwp = { fill: 'rgba(251, 146, 60, 0.4)', border: qwpBorder, label: '\u03BB/4' };
+    const hwp = { fill: 'rgba(74, 222, 128, 0.4)', border: hwpBorder, label: '\u03BB/2' };
+    const plates = el.hwpFirst ? [hwp, qwp] : [qwp, hwp];
+    const plateW = w * 0.8;
 
-    // Top half = QWP stage, bottom half = HWP stage
-    ctx.fillStyle = qwpColor;
-    ctx.fillRect(-w / 2, -h / 2, w, h / 2);
-    ctx.fillStyle = hwpColor;
-    ctx.fillRect(-w / 2, 0, w, h / 2);
+    plates.forEach((plate, i) => {
+        const side = i === 0 ? -1 : 1;
+        const x = side * w * 0.6;
 
-    ctx.lineWidth = 0.5;
-    ctx.strokeStyle = qwpBorder;
-    ctx.strokeRect(-w / 2, -h / 2, w, h / 2);
-    ctx.strokeStyle = hwpBorder;
-    ctx.strokeRect(-w / 2, 0, w, h / 2);
+        ctx.fillStyle = plate.fill;
+        ctx.strokeStyle = plate.border;
+        ctx.lineWidth = 0.5;
+        ctx.fillRect(x - plateW / 2, -h / 2, plateW, h);
+        ctx.strokeRect(x - plateW / 2, -h / 2, plateW, h);
 
-    // Divider with a small arrow pointing from the QWP stage to the HWP
-    // stage, marking the "regular" (QWP-first) propagation order
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 0.4;
-    ctx.moveTo(-w / 2, 0);
-    ctx.lineTo(w / 2, 0);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(0, -4);
-    ctx.lineTo(0, 4);
-    ctx.moveTo(-1.6, 2.2);
-    ctx.lineTo(0, 4);
-    ctx.lineTo(1.6, 2.2);
-    ctx.stroke();
-    ctx.restore();
-
-    // Stage labels
-    ctx.save();
-    ctx.translate(w / 2 + 2, -h / 4);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = qwpBorder;
-    ctx.font = '8px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('λ/4', 0, 0);
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(w / 2 + 2, h / 4);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = hwpBorder;
-    ctx.font = '8px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('λ/2', 0, 0);
-    ctx.restore();
+        ctx.save();
+        ctx.translate(x + side * (plateW / 2 + 5), -h / 4);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = plate.border;
+        ctx.font = '8px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(plate.label, 0, 0);
+        ctx.restore();
+    });
 
     // QWP axis knob (above the plate)
     ctx.save();
@@ -1708,6 +1676,9 @@ function _computeRayHash() {
         if (e.aperture  != null)  h = _hashNum(h, e.aperture);
         if (e.gain      != null)  h = _hashNum(h, e.gain);
         if (e.axisAngle != null)  h = _hashNum(h, e.axisAngle * 10);
+        if (e.qwpAxisAngle != null) h = _hashNum(h, e.qwpAxisAngle * 10);
+        if (e.hwpAxisAngle != null) h = _hashNum(h, e.hwpAxisAngle * 10);
+        if (e.hwpFirst) h = Math.imul(h, 1000003) ^ 17;
         if (e.optics && e.optics.focalLength != null) h = _hashNum(h, e.optics.focalLength);
         if (e.beamColor) h = _hashStr(h, e.beamColor);
         if (e.beamThickness != null) h = _hashNum(h, e.beamThickness);

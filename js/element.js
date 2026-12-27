@@ -85,6 +85,7 @@ class Element {
                 this.height = 30;
                 this.qwpAxisAngle = clampWaveplateAngle(toRad(45));
                 this.hwpAxisAngle = clampWaveplateAngle(toRad(45));
+                this.hwpFirst = false;
                 break;
             case 'fiber-coupler':
                 this.width = 25;

@@ -305,8 +305,19 @@ function updateUI() {
 
             const dwpHint = document.createElement('p');
             dwpHint.className = "text-[9px] text-gray-500";
-            dwpHint.innerText = "Top knob sets QWP axis, bottom knob sets HWP axis. Regular propagation is QWP then HWP; light entering from the other side passes HWP then QWP.";
+            dwpHint.innerText = "Top knob sets QWP axis, bottom knob sets HWP axis. The first plate is the one light moving along the body direction meets first; light from the other side meets them in reverse.";
             btnContainer.appendChild(dwpHint);
+
+            const orderBtn = document.createElement('button');
+            orderBtn.className = "w-full py-1 bg-gray-700 border border-gray-600 rounded text-[10px] text-gray-200 hover:bg-gray-600 transition cursor-pointer";
+            orderBtn.innerText = p.hwpFirst ? "Order: λ/2 → λ/4 (swap)" : "Order: λ/4 → λ/2 (swap)";
+            orderBtn.onclick = () => {
+                saveToHistory();
+                p.hwpFirst = !p.hwpFirst;
+                draw();
+                updateUI();
+            };
+            btnContainer.appendChild(orderBtn);
 
             const alignQwpBtn = document.createElement('button');
             alignQwpBtn.className = "w-full py-1 bg-gray-700 border border-gray-600 rounded text-[10px] text-gray-200 hover:bg-gray-600 transition cursor-pointer";
